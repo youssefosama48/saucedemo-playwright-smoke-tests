@@ -18,6 +18,12 @@ export async function addProductToCart(page: Page, productName: string) {
     .click();
 }
 
+export async function goToCheckout(page: Page, productName: string) {
+  await addProductToCart(page, productName);
+  await page.getByTestId("shopping-cart-link").click();
+  await page.getByTestId("checkout").click();
+}
+
 export async function fillCheckoutInfo(
   page: Page,
   info: { firstName: string; lastName: string; zip: string },
@@ -26,4 +32,13 @@ export async function fillCheckoutInfo(
   await page.getByTestId("lastName").fill(info.lastName);
   await page.getByTestId("postalCode").fill(info.zip);
   await page.getByTestId("continue").click();
+}
+
+export async function goToOverview(
+  page: Page,
+  productName: string,
+  info: { firstName: string; lastName: string; zip: string },
+) {
+  await goToCheckout(page, productName);
+  await fillCheckoutInfo(page, info);
 }
