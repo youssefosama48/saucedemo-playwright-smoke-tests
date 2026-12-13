@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../index.ts";
 import { standardUser } from "../test-data/users";
 import { backpack } from "../test-data/products";
 import {
@@ -16,14 +16,14 @@ import {
 
 test.describe("E2E-602 Cart and Checkout", () => {
   test("added product appears in cart with correct name and price", async ({
-    page,
+    page, loginPage, homePage
   }) => {
-    await login(page, standardUser);
-    await addProductToCart(page, backpack.name);
+    await login(loginPage, standardUser);
+    await addProductToCart(homePage, backpack.name);
 
-    await expect(page.getByTestId("shopping-cart-badge")).toHaveText("1");
+    await expect(homePage.cartIcon).toHaveText("1");
 
-    await page.getByTestId("shopping-cart-link").click();
+    await homePage.openShoppingCart();
 
     const cartItem = page
       .getByTestId("inventory-item")

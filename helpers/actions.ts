@@ -1,44 +1,53 @@
-import { Page } from "@playwright/test";
+//@ts-check
+import {
+  LoginPage,
+  HomePage,
+  CartPage,
+  CheckoutCompletePage,
+  CheckoutInformationPage,
+  CheckoutOverviewPage,
+} from "../index.ts";
+import { type CheckoutInfo } from "../test-data/checkout";
+import { type LoginCredentials } from "../test-data/users.ts";
 
 export async function login(
-  page: Page,
-  user: { username: string; password: string },
+  loginPage: LoginPage,
+  loginCredentials: LoginCredentials,
 ) {
-  await page.goto("/");
-  await page.getByTestId("username").fill(user.username);
-  await page.getByTestId("password").fill(user.password);
-  await page.getByTestId("login-button").click();
+  await loginPage.openWebsite();
+  await loginPage.login(loginCredentials.username, loginCredentials.password);
 }
 
-export async function addProductToCart(page: Page, productName: string) {
-  await page
-    .getByTestId("inventory-item")
-    .filter({ hasText: productName })
-    .getByRole("button", { name: "Add to cart" })
-    .click();
+export async function addProductToCart(
+  homePage: HomePage,
+  productName: string,
+) {
+  await homePage.addProductToCart(productName);
 }
 
-export async function goToCheckout(page: Page, productName: string) {
-  await addProductToCart(page, productName);
-  await page.getByTestId("shopping-cart-link").click();
-  await page.getByTestId("checkout").click();
+export async function goToCheckout(
+  homePage: HomePage,
+  cartPage: CartPage,
+  productName: string,
+) {
+  await addProductToCart(homePage, productName);
+  await cartPage.goToCheckout();
 }
 
 export async function fillCheckoutInfo(
-  page: Page,
-  info: { firstName: string; lastName: string; zip: string },
+  checkoutPage: CheckoutInformationPage,
+  info: CheckoutInfo,
 ) {
-  await page.getByTestId("firstName").fill(info.firstName);
-  await page.getByTestId("lastName").fill(info.lastName);
-  await page.getByTestId("postalCode").fill(info.zip);
-  await page.getByTestId("continue").click();
+  await checkoutPage.fillFirstName(info.firstName);
+  await checkoutPage.fillFirstName(info.lastName);
+  await checkoutPage.fillFirstName(info.zip);
+  await checkoutPage.goToCheckoutOverviewPage();
 }
 
 export async function goToOverview(
-  page: Page,
-  productName: string,
-  info: { firstName: string; lastName: string; zip: string },
+  checkoutPage: CheckoutInformationPage,
+  info: CheckoutInfo,
 ) {
-  await goToCheckout(page, productName);
-  await fillCheckoutInfo(page, info);
+  await fillCheckoutInfo(checkoutPage, info);
+  await checkoutPage.goToCheckoutOverviewPage();
 }
