@@ -1,4 +1,10 @@
-export const checkoutInfo = {
+export type CheckoutInfo = {
+  firstName: string;
+  lastName: string;
+  zip: string;
+};
+
+export const checkoutInfo: CheckoutInfo = {
   firstName: "Test",
   lastName: "Tester",
   zip: "12345",
@@ -9,5 +15,3 @@ export const checkoutErrors = {
   lastNameRequired: "Error: Last Name is required",
   zipRequired: "Error: Postal Code is required",
 };
-
-export const orderCompleteMessage = "Thank you for your order!";
