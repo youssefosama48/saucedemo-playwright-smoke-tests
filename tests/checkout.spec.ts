@@ -1,106 +1,84 @@
-import { test, expect } from "../index.ts";
-import { standardUser } from "../test-data/users";
-import { backpack } from "../test-data/products";
+import { test, expect } from "../fixtures";
+import { sampleProduct } from "../test-data/products";
 import {
-  checkoutInfo,
-  checkoutErrors,
+  validCheckoutInfo,
+  requiredFieldCases,
   orderCompleteMessage,
 } from "../test-data/checkout";
-import {
-  login,
-  addProductToCart,
-  goToCheckout,
-  fillCheckoutInfo,
-  goToOverview,
-} from "../helpers/actions";
 
 test.describe("E2E-602 Cart and Checkout", () => {
   test("added product appears in cart with correct name and price", async ({
-    page, loginPage, homePage
+    homePage,
+    cartPage,
   }) => {
-    await login(loginPage, standardUser);
-    await addProductToCart(homePage, backpack.name);
+    await homePage.addProductToCart(sampleProduct.name);
+    await expect(homePage.cartBadge).toHaveText("1");
 
-    await expect(homePage.cartIcon).toHaveText("1");
+    await homePage.openCart();
 
-    await homePage.openShoppingCart();
-
-    const cartItem = page
-      .getByTestId("inventory-item")
-      .filter({ hasText: backpack.name });
+    const cartItem = cartPage.getItem(sampleProduct.name);
     await expect(cartItem).toHaveCount(1);
     await expect(cartItem.getByTestId("inventory-item-name")).toHaveText(
-      backpack.name,
+      sampleProduct.name,
     );
     await expect(cartItem.getByTestId("inventory-item-price")).toHaveText(
-      backpack.price,
+      sampleProduct.price,
     );
   });
 
-  test("checkout requires first name", async ({ page }) => {
-    await login(page, standardUser);
-    await goToCheckout(page, backpack.name);
-    await fillCheckoutInfo(page, { ...checkoutInfo, firstName: "" });
+  for (const info of requiredFieldCases) {
+    test(`checkout requires: ${info.type}`, async ({
+      homePage,
+      cartPage,
+      checkoutPage,
+    }) => {
+      await homePage.addProductToCart(sampleProduct.name);
+      await homePage.openCart();
+      await cartPage.checkout();
+      await checkoutPage.fillInfo(info);
 
-    await expect(page.getByTestId("error")).toHaveText(
-      checkoutErrors.firstNameRequired,
-    );
-    await expect(page.getByTestId("firstName")).toBeVisible();
-  });
-
-  test("checkout requires last name", async ({ page }) => {
-    await login(page, standardUser);
-    await goToCheckout(page, backpack.name);
-    await fillCheckoutInfo(page, { ...checkoutInfo, lastName: "" });
-
-    await expect(page.getByTestId("error")).toHaveText(
-      checkoutErrors.lastNameRequired,
-    );
-    await expect(page.getByTestId("firstName")).toBeVisible();
-  });
-
-  test("checkout requires zip code", async ({ page }) => {
-    await login(page, standardUser);
-    await goToCheckout(page, backpack.name);
-    await fillCheckoutInfo(page, { ...checkoutInfo, zip: "" });
-
-    await expect(page.getByTestId("error")).toHaveText(
-      checkoutErrors.zipRequired,
-    );
-    await expect(page.getByTestId("firstName")).toBeVisible();
-  });
+      await expect(checkoutPage.errorMessage).toHaveText(info.expected!);
+      await expect(checkoutPage.firstNameInput).toBeVisible();
+    });
+  }
 
   test("checkout overview shows product, price and item total", async ({
-    page,
+    homePage,
+    cartPage,
+    checkoutPage,
   }) => {
-    await login(page, standardUser);
-    await goToOverview(page, backpack.name, checkoutInfo);
+    await homePage.addProductToCart(sampleProduct.name);
+    await homePage.openCart();
+    await cartPage.checkout();
+    await checkoutPage.fillInfo(validCheckoutInfo);
 
-    await expect(page.getByTestId("title")).toHaveText("Checkout: Overview");
+    await expect(checkoutPage.title).toHaveText("Checkout: Overview");
 
-    const overviewItem = page
-      .getByTestId("inventory-item")
-      .filter({ hasText: backpack.name });
+    const overviewItem = checkoutPage.getItem(sampleProduct.name);
     await expect(overviewItem).toHaveCount(1);
     await expect(overviewItem.getByTestId("inventory-item-price")).toHaveText(
-      backpack.price,
+      sampleProduct.price,
     );
-    await expect(page.getByTestId("subtotal-label")).toHaveText(
-      `Item total: ${backpack.price}`,
+    await expect(checkoutPage.subtotalLabel).toHaveText(
+      `Item total: ${sampleProduct.price}`,
     );
-    await expect(page.getByTestId("finish")).toBeVisible();
+    await expect(checkoutPage.finishButton).toBeVisible();
   });
 
-  test("order can be completed and confirmation is shown", async ({ page }) => {
-    await login(page, standardUser);
-    await goToOverview(page, backpack.name, checkoutInfo);
-    await page.getByTestId("finish").click();
+  test("order can be completed and confirmation is shown", async ({
+    homePage,
+    cartPage,
+    checkoutPage,
+  }) => {
+    await homePage.addProductToCart(sampleProduct.name);
+    await homePage.openCart();
+    await cartPage.checkout();
+    await checkoutPage.fillInfo(validCheckoutInfo);
+    await checkoutPage.finish();
 
-    await expect(page.getByTestId("title")).toHaveText("Checkout: Complete!");
-    await expect(page.getByTestId("complete-header")).toHaveText(
-      orderCompleteMessage,
-    );
-    await expect(page.getByTestId("shopping-cart-badge")).toHaveCount(0);
-    await expect(page.getByTestId("back-to-products")).toBeVisible();
+    await expect(checkoutPage.title).toHaveText("Checkout: Complete!");
+    await expect(checkoutPage.completeHeader).toHaveText(orderCompleteMessage);
+    await expect(checkoutPage.cartBadge).toHaveCount(0);
+    await expect(checkoutPage.backToProductsButton).toBeVisible();
   });
 });
