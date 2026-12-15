@@ -1,4 +1,5 @@
 import { test, expect } from "../fixtures";
+import { paths } from "../test-data/products";
 import {
   standardUser,
   invalidCredentials,
@@ -40,7 +41,7 @@ test.describe("E2E-601 Authentication", () => {
     await expect(loginPage.passwordInput).toBeVisible();
     await expect(loginPage.loginButton).toBeVisible();
 
-    for (const path of ["/inventory.html", "/cart.html"]) {
+    for (const path of paths) {
       await loginPage.goto(path);
       await expect(loginPage.errorMessage).toHaveText(
         loginErrors.accessDenied(path),

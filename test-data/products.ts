@@ -1,4 +1,4 @@
-export const backpack = {
+export const sampleProduct = {
   name: "Sauce Labs Backpack",
   price: "$29.99",
 };
