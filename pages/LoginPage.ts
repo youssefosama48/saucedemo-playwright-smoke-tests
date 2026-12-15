@@ -17,9 +17,23 @@ export class LoginPage {
     await this.page.goto(path);
   }
 
-  async login(user: { username: string; password: string }) {
-    await this.usernameInput.fill(user.username);
-    await this.passwordInput.fill(user.password);
+  async fillUsername(usrname: string) {
+    await this.usernameInput.fill(usrname);
+  }
+  async fillPassword(pass: string) {
+    await this.passwordInput.fill(pass);
+  }
+  async clickLogin() {
     await this.loginButton.click();
+  }
+
+  async login(user: { username: string; password: string }) {
+    await this.fillUsername(user.username);
+    await this.fillPassword(user.password);
+    await this.clickLogin();
+  }
+
+  async getErrorMsg() {
+    return await this.errorMessage.textContent();
   }
 }

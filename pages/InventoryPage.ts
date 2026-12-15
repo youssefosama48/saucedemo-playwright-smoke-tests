@@ -15,6 +15,16 @@ export class InventoryPage extends BasePage {
       .filter({ hasText: productName });
   }
 
+  getAddToCartButton(productName: string): Locator {
+    return this.getItem(productName).getByRole("button", {
+      name: "Add to cart",
+    });
+  }
+
+  getRemoveButton(productName: string): Locator {
+    return this.getItem(productName).getByRole("button", { name: "Remove" });
+  }
+
   async addProductToCart(productName: string) {
     await this.getItem(productName)
       .getByRole("button", { name: "Add to cart" })
