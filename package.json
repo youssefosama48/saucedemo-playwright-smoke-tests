@@ -7,6 +7,9 @@
     "test": "playwright test",
     "test:chromium": "playwright test --project=chromium",
     "test:firefox": "playwright test --project=firefox",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:1worker": "playwright test --workers=1",
+    "test:3workers": "playwright test --workers=3",
     "report": "playwright show-report"
   },
   "keywords": [],
