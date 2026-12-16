@@ -48,9 +48,17 @@ export const emptyUsernameUser: InvalidCredential = {
   expected: loginErrors.usernameRequired,
 };
 
+export const unknownUser: InvalidCredential = {
+  type: "unknown user",
+  username: "unknown_user",
+  password: "secret_sauce",
+  expected: loginErrors.invalidCredentials,
+};
+
 export const invalidCredentials = [
   lockedOutUser,
   invalidPasswordUser,
+  unknownUser,
   emptyPasswordUser,
   emptyUsernameUser,
 ];
