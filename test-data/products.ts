@@ -3,7 +3,7 @@ export type Products = {
   price: string;
 };
 
-export const sampleProduct: Products = {
+export const backpack: Products = {
   name: "Sauce Labs Backpack",
   price: "$29.99",
 };
