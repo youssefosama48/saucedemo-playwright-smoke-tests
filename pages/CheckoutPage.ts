@@ -11,6 +11,9 @@ export class CheckoutPage extends BasePage {
   public readonly finishButton: Locator;
   public readonly completeHeader: Locator;
   public readonly backToProductsButton: Locator;
+  public readonly cancelButton: Locator;
+  public readonly taxLabel: Locator;
+  public readonly totalLabel: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -23,6 +26,9 @@ export class CheckoutPage extends BasePage {
     this.finishButton = page.getByTestId("finish");
     this.completeHeader = page.getByTestId("complete-header");
     this.backToProductsButton = page.getByTestId("back-to-products");
+    this.cancelButton = page.getByTestId("cancel");
+    this.taxLabel = page.getByTestId("tax-label");
+    this.totalLabel = page.getByTestId("total-label");
   }
 
   getItem(productName: string): Locator {
@@ -40,5 +46,9 @@ export class CheckoutPage extends BasePage {
 
   async finish() {
     await this.finishButton.click();
+  }
+
+  async cancel() {
+    await this.cancelButton.click();
   }
 }
