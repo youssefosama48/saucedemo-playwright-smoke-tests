@@ -16,13 +16,8 @@ test.describe(
     test(
       "added product appears in cart with correct name and price",
       { tag: ["@smoke", "@cart"] },
-      async ({ homePage, cartPage }) => {
-        await homePage.addProductToCart(backpack.name);
-        await expect(homePage.cartBadge).toHaveText("1");
-
-        await homePage.openCart();
-
-        const cartItem = cartPage.getItem(backpack.name);
+      async ({ cartWithAddedProductPage }) => {
+        const cartItem = cartWithAddedProductPage.getItem(backpack.name);
         await expect(cartItem).toHaveCount(1);
         await expect(cartItem.getByTestId("inventory-item-name")).toHaveText(
           backpack.name,
@@ -30,6 +25,7 @@ test.describe(
         await expect(cartItem.getByTestId("inventory-item-price")).toHaveText(
           backpack.price,
         );
+        await expect(cartWithAddedProductPage.cartBadge).toHaveText("1");
       },
     );
 
@@ -37,10 +33,8 @@ test.describe(
       test(
         `checkout requires: ${info.type}`,
         { tag: "@negative" },
-        async ({ homePage, cartPage, checkoutPage }) => {
-          await homePage.addProductToCart(backpack.name);
-          await homePage.openCart();
-          await cartPage.checkout();
+        async ({ cartWithAddedProductPage, checkoutPage }) => {
+          await cartWithAddedProductPage.checkout();
           await checkoutPage.fillInfo(info);
 
           await expect(checkoutPage.errorMessage).toHaveText(info.expected!);
@@ -114,10 +108,8 @@ test.describe(
     test(
       "order can be completed and confirmation is shown",
       { tag: "@smoke" },
-      async ({ homePage, cartPage, checkoutPage }) => {
-        await homePage.addProductToCart(backpack.name);
-        await homePage.openCart();
-        await cartPage.checkout();
+      async ({ cartWithAddedProductPage, checkoutPage }) => {
+        await cartWithAddedProductPage.checkout();
         await checkoutPage.fillInfo(validCheckoutInfo);
         await checkoutPage.finish();
 
