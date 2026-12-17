@@ -4,6 +4,7 @@ import { InventoryPage } from "../pages/InventoryPage";
 import { CartPage } from "../pages/CartPage";
 import { CheckoutPage } from "../pages/CheckoutPage";
 import { standardUser } from "../test-data/users";
+import { backpack } from "../test-data/products";
 
 type Fixtures = {
   loginPage: LoginPage;
@@ -11,6 +12,7 @@ type Fixtures = {
   cartPage: CartPage;
   checkoutPage: CheckoutPage;
   homePage: InventoryPage;
+  cartWithAddedProductPage: CartPage;
 };
 
 export const test = base.extend<Fixtures>({
@@ -36,6 +38,13 @@ export const test = base.extend<Fixtures>({
     await loginPage.login(standardUser);
     await expect(inventoryPage.title).toHaveText("Products");
     await use(inventoryPage);
+  },
+
+  // Logs in, adds the backpack, opens the cart and returns the cart page
+  cartWithAddedProductPage: async ({ homePage, cartPage }, use) => {
+    await homePage.addProductToCart(backpack.name);
+    await homePage.openCart();
+    await use(cartPage);
   },
 });
 
